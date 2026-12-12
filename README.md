@@ -10,8 +10,8 @@ Real-world infrastructure providers (RPC nodes, cloud APIs, SaaS vendors) publis
 1. **Live Web Ingestion (`gl.nondet.web.render`)**: Validators independently fetch the live incident URL directly from the provider's agreed HTTPS status domain.
 2. **AI Incident Adjudication (`gl.nondet.exec_prompt`)**: Extracts whether an unplanned outage occurred, checks it against the custom natural-language `sla_terms` and `min_outage_minutes`, and maps severity to a quantized rebate tier (`0%`, `25%`, `50%`, `100%` of `max_rebate_bps`).
 3. **Dual Equivalence Principles**:
-   - **`gl.eq_principle.strict_eq`** for the canonical quantized verdict JSON (`breached`, `is_scheduled_maintenance`, `severity`, `rebate_pct_of_max`) so payouts are 100% deterministic across validators.
-   - **`gl.eq_principle.prompt_non_comparative`** for the human-readable 2-3 sentence arbitration rationale, validated against strict factual criteria.
+   - **`gl.eq_principle.strict_eq`** for a single canonical `outcome` enum (`no_breach`, `scheduled_maintenance`, `minor_breach`, `major_breach`, `critical_breach`). Every stored verdict and payout field (`status`, `breached`, `is_scheduled_maintenance`, `severity`, `awarded_rebate_bps`) is derived deterministically solely from that consensus-verified `outcome` via `OUTCOME_SPEC`—eliminating any unvalidated leader fields or leader-equivocation surface.
+   - **`gl.eq_principle.prompt_non_comparative`** for the human-readable 2-sentence arbitration notice (derived from the consensus outcome with no redundant web fetch), validated against strict factual criteria.
 
 ## Architecture & State Machine
 
@@ -28,7 +28,7 @@ flowchart LR
 - **Domain Pinning**: `file_claim` enforces that `incident_url` uses `https://`, rejects private/local hosts, and strictly matches the `status_base_url` host (or its subdomain) registered in the agreement.
 - **Duplicate Claim Prevention**: SHA-256 hash deduplication (`agreement_id:incident_url`) prevents double-claiming the same incident.
 - **Prompt-Injection Isolation**: Both the live web excerpt and client summary are JSON-escaped (`json.dumps`) and explicitly framed as `UNTRUSTED DATA`.
-- **Fail-Closed Deterministic Post-Processing**: Malformed LLM outputs or `is_scheduled_maintenance=True` deterministically resolve to `DENIED` with `0` bps rebate.
+- **Fail-Closed & Retry-Safe Fetch Handling**: Malformed LLM outputs deterministically map to `no_breach` (`DENIED`, `0` bps), while empty/unreachable status page fetches revert (`UserError`) so transient network glitches keep the claim `PENDING` instead of permanently denying it.
 - **GenVM Storage Compliance**: Uses only GenVM storage primitives (`TreeMap`, `Address`, `u256`) and never accesses `self.*` inside non-deterministic closures.
 
 ## Deploy & Test in GenLayer Studio
