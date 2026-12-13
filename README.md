@@ -55,8 +55,9 @@ flowchart LR
    - **Step 5 (`get_claim` / `get_stats`)**:
      - Inspect the on-chain verdict, `awarded_rebate_bps`, and validated `rationale`.
 
-## Live GenLayer Studio Deployment & Verified Transactions
+## Live Web App & GenLayer Studio Deployment
 
+- **Live Web App (GitHub Pages):** https://syariffadilla.github.io/genlayer-sla-uptime-arbiter/
 - **Live-Tested Contract (Studio):** [`0xeC0669C63bc859EDAdBE11DF2a09e60573b0FeCa`](https://explorer-studio.genlayer.com/address/0xeC0669C63bc859EDAdBE11DF2a09e60573b0FeCa)
 - **Full-Consensus Deployment (Studio):** [`0x7753eF19C2d1F13028a3a1d7b9e8a18767023d5f`](https://explorer-studio.genlayer.com/address/0x7753eF19C2d1F13028a3a1d7b9e8a18767023d5f)
 - **End-to-End Finalized Transactions:**
@@ -64,6 +65,16 @@ flowchart LR
   - `confirm_agreement(1)`: [`0x3d8068b0...98b23908b`](https://explorer-studio.genlayer.com/tx/0x3d8068b0dc8ace035791bfa5d27960c95e1018a5f1d6c4a19bf509898b23908b)
   - `file_claim(1)`: [`0x31eed233...c91ee80dd`](https://explorer-studio.genlayer.com/tx/0x31eed23335962d9f5fcb402f394dc2cb529fed5fa121dd000e2fb25c91ee80dd)
   - `adjudicate_claim(1)` (`APPROVED`, `minor_breach`, `500 bps`): [`0xfc680584...29a14fbea`](https://explorer-studio.genlayer.com/tx/0xfc680584573ca9007390dbf089d46ac878b72c65765177453f1150729a14fbea)
+
+## Run the Frontend Locally
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The React + `genlayer-js` frontend connects directly to GenLayer Studio (`chainId: 61999`), supports both MetaMask/Rabby and instant auto-funded Studionet demo wallets (Client & Provider roles), and tracks the full transaction lifecycle (`preparing -> signing -> waiting -> finalized`).
 
 ## Run Offline Unit Tests
 
