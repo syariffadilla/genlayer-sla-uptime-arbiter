@@ -49,6 +49,7 @@ export default function App() {
 
   // Right pane mode: "inspect" | "new-sla"
   const [mode, setMode] = useState("inspect");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedAgreementId, setSelectedAgreementId] = useState(1);
   const [txNotice, setTxNotice] = useState(null);
   const [invoiceUsd, setInvoiceUsd] = useState(2000);
@@ -224,6 +225,18 @@ export default function App() {
             <input value={contractAddress} onChange={(e) => setContractAddress(e.target.value.trim())} />
           </div>
           <div style={{ display: "flex", gap: 8 }}>
+            <button className="btn btn-xs" onClick={() => setSidebarOpen((v) => !v)}>
+              {sidebarOpen ? "Hide Sidebar" : `☰ SLAs (${agreements.length})`}
+            </button>
+            <button
+              className="btn btn-ink btn-xs"
+              onClick={() => {
+                setMode("new-sla");
+                setSidebarOpen(false);
+              }}
+            >
+              + New SLA
+            </button>
             <button className="btn btn-xs" onClick={loadLedger} disabled={loading}>
               {loading ? "Loading..." : "Reload"}
             </button>
@@ -270,14 +283,18 @@ export default function App() {
           </div>
         )}
 
-        <div className="workspace">
+        <div className={`workspace ${sidebarOpen ? "" : "sidebar-hidden"}`}>
           {/* Left rail: Agreement Docket */}
+          {sidebarOpen && (
           <aside className="panel">
             <div className="panel-head">
               <h2>SLA Agreements ({agreements.length})</h2>
               <button
                 className="btn btn-ink btn-xs"
-                onClick={() => setMode(mode === "new-sla" ? "inspect" : "new-sla")}
+                onClick={() => {
+                  setMode(mode === "new-sla" ? "inspect" : "new-sla");
+                  setSidebarOpen(false);
+                }}
               >
                 {mode === "new-sla" ? "Back" : "+ New SLA"}
               </button>
@@ -295,6 +312,7 @@ export default function App() {
                     setSelectedAgreementId(ag.id);
                     setIncidentUrl(`${ag.status_base_url.replace(/\/$/, "")}/history`);
                     setMode("inspect");
+                    setSidebarOpen(false);
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
@@ -310,6 +328,7 @@ export default function App() {
               ))
             )}
           </aside>
+          )}
 
           {/* Right pane: Dossier or Create SLA */}
           <section className="panel">

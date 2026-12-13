@@ -228,6 +228,10 @@ a:hover {
   align-items: start;
 }
 
+.workspace.sidebar-hidden {
+  grid-template-columns: 1fr;
+}
+
 @media (max-width: 880px) {
   .workspace {
     grid-template-columns: 1fr;
